@@ -1,0 +1,38 @@
+name: Deploy DiscreteALU
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  # ── Deploy backend to Render ──────────────────────────────────────
+  deploy-backend:
+    name: Deploy Backend → Render
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        run: |
+          curl -s -X POST \
+            "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"clearCache": false}' \
+            | python3 -c "import sys,json; d=json.load(sys.stdin); print('Deploy ID:', d.get('id','error'), '| Status:', d.get('status','unknown'))"
+
+  # ── Deploy frontend to Vercel ─────────────────────────────────────
+  deploy-frontend:
+    name: Deploy Frontend → Vercel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Vercel CLI
+        run: npm install -g vercel
+      - name: Deploy to Vercel
+        run: |
+          cd visualizer
+          vercel --yes --prod \
+            --token=${{ secrets.VERCEL_TOKEN }} \
+            --env NEXT_PUBLIC_API_URL=${{ secrets.BACKEND_URL }}
