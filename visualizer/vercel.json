@@ -3,6 +3,6 @@
   "outputDirectory": ".next",
   "framework": "nextjs",
   "env": {
-    "NEXT_PUBLIC_API_URL": "https://discrete-alu-api.onrender.com"
+    "NEXT_PUBLIC_API_URL": "https://discrete-alu-api-production.up.railway.app"
   }
 }
