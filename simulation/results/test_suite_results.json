@@ -1,0 +1,1133 @@
+{
+  "total": 30,
+  "pass": 30,
+  "fail": 0,
+  "skip": 0,
+  "results": [
+    {
+      "name": "FA A=0 B=0 Cin=0 -> Sum=0 Cout=0",
+      "elapsed_s": 0.515,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          3.883721e-09
+        ],
+        "bits": [
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "FA A=0 B=0 Cin=1 -> Sum=1 Cout=0",
+      "elapsed_s": 0.181,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "FA A=0 B=1 Cin=0 -> Sum=1 Cout=0",
+      "elapsed_s": 0.121,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "FA A=0 B=1 Cin=1 -> Sum=0 Cout=1",
+      "elapsed_s": 0.145,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          5.0
+        ],
+        "bits": [
+          0,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "FA A=1 B=0 Cin=0 -> Sum=1 Cout=0",
+      "elapsed_s": 0.226,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "FA A=1 B=0 Cin=1 -> Sum=0 Cout=1",
+      "elapsed_s": 0.3,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          5.0
+        ],
+        "bits": [
+          0,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "FA A=1 B=1 Cin=0 -> Sum=0 Cout=1",
+      "elapsed_s": 0.245,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          5.0
+        ],
+        "bits": [
+          0,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "FA A=1 B=1 Cin=1 -> Sum=1 Cout=1",
+      "elapsed_s": 0.223,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0
+        ],
+        "bits": [
+          1,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA zero + zero (0x00+0x00+0=0x00 cout=0)",
+      "elapsed_s": 0.27,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 1 + 1 = 2 (0x01+0x01+0=0x02 cout=0)",
+      "elapsed_s": 0.414,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          5.0,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09
+        ],
+        "bits": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 255 + 0 = 255 (0xFF+0x00+0=0xFF cout=0)",
+      "elapsed_s": 0.294,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 255 + 1 = overflow (0xFF+0x01+0=0x00 cout=1)",
+      "elapsed_s": 0.431,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          5.0
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 0xAA + 0x55 = 0xFF (0xAA+0x55+0=0xFF cout=0)",
+      "elapsed_s": 0.218,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 0x7F + 1 = 0x80 (sign overflow) (0x7F+0x01+0=0x80 cout=0)",
+      "elapsed_s": 0.188,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 0x80 + 0x80 = overflow (0x80+0x80+0=0x00 cout=1)",
+      "elapsed_s": 0.162,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          5.0
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 0x3C + 0x2A + Cin=1 (0x3C+0x2A+1=0x67 cout=0)",
+      "elapsed_s": 0.164,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          3.883721e-09,
+          3.883721e-09,
+          5.0,
+          5.0,
+          3.883721e-09,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 0x12 + 0x34 = 0x46 (0x12+0x34+0=0x46 cout=0)",
+      "elapsed_s": 0.162,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          5.0,
+          5.0,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          5.0,
+          3.883721e-09,
+          3.883721e-09
+        ],
+        "bits": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "RCA 0xF0 + 0x0F = 0xFF (0xF0+0x0F+0=0xFF cout=0)",
+      "elapsed_s": 0.161,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xA5 + 0x5A = 0xFF",
+      "elapsed_s": 0.155,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          3.883721e-09
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0x12 + 0x34 = 0x46",
+      "elapsed_s": 0.165,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          5.0,
+          5.0,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          5.0,
+          3.883721e-09,
+          3.883721e-09
+        ],
+        "bits": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xFF + 0x01 = overflow",
+      "elapsed_s": 0.167,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          5.0
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xAA AND 0x55 = 0x00",
+      "elapsed_s": 0.119,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xAA OR 0x55 = 0xFF",
+      "elapsed_s": 0.114,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xAA XOR 0x55 = 0xFF",
+      "elapsed_s": 0.141,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xFF AND 0x00 = 0x00",
+      "elapsed_s": 0.132,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xFF OR 0x00 = 0xFF",
+      "elapsed_s": 0.124,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU 0xAA XOR 0xAA = 0x00",
+      "elapsed_s": 0.118,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09,
+          3.883721e-09
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU NOT 0xFF = 0x00",
+      "elapsed_s": 0.101,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10,
+          9.709302e-10
+        ],
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU NOT 0x00 = 0xFF",
+      "elapsed_s": 0.113,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "voltages": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ALU NOT 0xA5 = 0x5A",
+      "elapsed_s": 0.103,
+      "ngspice_success": true,
+      "error": null,
+      "expected": {
+        "bits": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "actual": {
+        "voltages": [
+          9.709302e-10,
+          5.0,
+          9.709302e-10,
+          5.0,
+          5.0,
+          9.709302e-10,
+          5.0,
+          9.709302e-10
+        ],
+        "bits": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "status": "PASS"
+    }
+  ]
+}

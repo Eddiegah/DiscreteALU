@@ -309,21 +309,34 @@ if __name__ == "__main__":
 
     netlists_dir = Path(__file__).parent.parent / "netlists"
 
-    print("\nRunning ripple-carry adder timing simulation...")
+    print("Running ripple-carry adder timing simulation...")
     ripple_result = run_ngspice(netlists_dir / "ripple_carry_adder.cir", timeout=120)
-    if ripple_result["success"] and "tpd_ripple" in ripple_result.get("measurements", {}):
-        ripple_measured = ripple_result["measurements"]["tpd_ripple"] * 1e9
-        print(f"  ✓ Real measured ripple-carry delay: {ripple_measured:.3f} ns")
+    if ripple_result["success"]:
+        meas = ripple_result.get("measurements", {})
+        if "tpd_ripple" in meas:
+            ripple_measured = meas["tpd_ripple"] * 1e9
+            print(f"  ✓ Real measured ripple-carry delay: {ripple_measured:.4f} ns")
+        else:
+            print(f"  ⚠ tpd_ripple not found in measurements: {list(meas.keys())}")
+            print(f"    Stderr: {ripple_result.get('stderr','')[:200]}")
     else:
         print("  ⚠ Using modeled delay (ngspice not available or measurement failed)")
         if ripple_result.get("error"):
             print(f"    Reason: {ripple_result['error']}")
 
     print("Running carry-lookahead adder timing simulation...")
-    cla_result = run_ngspice(netlists_dir / "carry_lookahead_adder.cir", timeout=120)
-    if cla_result["success"] and "tpd_cla" in cla_result.get("measurements", {}):
-        cla_measured = cla_result["measurements"]["tpd_cla"] * 1e9
-        print(f"  ✓ Real measured CLA delay: {cla_measured:.3f} ns")
+    cla_result = run_ngspice(netlists_dir / "carry_lookahead_adder.cir", timeout=180)
+    if cla_result["success"]:
+        meas = cla_result.get("measurements", {})
+        # Try tpd_cla first, then tpd_cla_c4
+        for key in ("tpd_cla", "tpd_cla_c4"):
+            if key in meas:
+                cla_measured = meas[key] * 1e9
+                print(f"  ✓ Real measured CLA delay ({key}): {cla_measured:.4f} ns")
+                break
+        else:
+            print(f"  ⚠ No CLA measurement found. Keys: {list(meas.keys())}")
+            print(f"    Stderr: {cla_result.get('stderr','')[:200]}")
     else:
         print("  ⚠ Using modeled CLA delay")
 

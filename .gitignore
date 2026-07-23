@@ -3,14 +3,16 @@ venv/
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
 .Python
 .env
 
 # ngspice outputs
 *.raw
-*.log
-simulation/results/*.cir
+simulation/results/test_*.cir
+simulation/results/fault_*.cir
+simulation/results/rca_*.cir
+simulation/results/alu_*.cir
+simulation/results/fa_*.cir
 
 # Node
 visualizer/node_modules/

@@ -41,7 +41,7 @@ class TestSuite:
     def run_test(self, name: str, netlist_content: str, expected: dict) -> dict:
         """Run a single test and check outputs."""
         # Write netlist
-        safe_name = name.replace(" ", "_").replace("/", "_").replace(":", "")
+        safe_name = name.replace(" ", "_").replace("/", "_").replace(":", "").replace("=", "").replace(">", "").replace("<", "").replace("?", "").replace("*", "").replace("|", "").replace("\\", "").replace('"', '')
         netlist_path = write_netlist(f"test_{safe_name}.cir", netlist_content)
 
         # Run simulation

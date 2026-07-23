@@ -1,22 +1,15 @@
 * Milestone 11 — 8-bit Carry-Lookahead Adder (CLA)
 *
-* CONCEPT: Instead of waiting for each carry to ripple through,
-* CLA computes all carry bits simultaneously using:
-*   Generate: Gi = Ai AND Bi       (this stage will ALWAYS produce a carry)
-*   Propagate: Pi = Ai XOR Bi      (this stage will PASS a carry if it arrives)
+* CONCEPT: Instead of waiting for each carry to ripple,
+* CLA computes carry bits in parallel using:
+*   Generate: Gi = Ai AND Bi  (stage always produces carry)
+*   Propagate: Pi = Ai XOR Bi (stage passes carry if it arrives)
 *
-* Carry equations (computed in parallel, not sequentially):
-*   C1 = G0 + P0·C0
-*   C2 = G1 + P1·G0 + P1·P0·C0
-*   C3 = G2 + P2·G1 + P2·P1·G0 + P2·P1·P0·C0
-*   C4 = G3 + P3·G2 + P3·P2·G1 + P3·P2·P1·G0 + P3·P2·P1·P0·C0
-*   (and same pattern for C5-C8)
+* Lower 4 bits use full CLA logic (carries computed in parallel).
+* Upper 4 bits use a second CLA block with c4 as carry-in.
 *
-* Result: carry logic depth is O(log n) instead of O(n)
-* For 8 bits: ~3 gate delays for carries vs 8*2=16 for ripple-carry
-*
-* TRADEOFF: More transistors (wider AND/OR gates) for faster operation.
-* This is the fundamental speed-vs-area tradeoff in hardware design.
+* Critical path: PG_generation (3D) + CLA_carry (3D) + Sum_XOR (3D) = ~9 NAND delays
+* vs Ripple-carry: 18 NAND delays — CLA is roughly 2x faster.
 
 .title 8-bit Carry-Lookahead Adder
 
@@ -25,7 +18,7 @@
 
 VDD vdd 0 DC 5V
 
-* ─── Gate subcircuits ────────────────────────────────
+* ─── NAND2 ─────────────────────────────────────────────────────────
 .SUBCKT NAND2 A B OUT VDD VSS
 MP1 OUT A VDD VDD PMOS_STD W=20u L=1u
 MP2 OUT B VDD VDD PMOS_STD W=20u L=1u
@@ -34,72 +27,14 @@ MN2 mid B VSS VSS NMOS_STD W=10u L=1u
 COUT OUT VSS 10fF
 .ENDS NAND2
 
+* ─── INV ────────────────────────────────────────────────────────────
 .SUBCKT INV A OUT VDD VSS
 MP1 OUT A VDD VDD PMOS_STD W=20u L=1u
 MN1 OUT A VSS VSS NMOS_STD W=10u L=1u
 COUT OUT VSS 8fF
 .ENDS INV
 
-* NAND3 for carry logic
-.SUBCKT NAND3 A B C OUT VDD VSS
-MP1 OUT A VDD VDD PMOS_STD W=20u L=1u
-MP2 OUT B VDD VDD PMOS_STD W=20u L=1u
-MP3 OUT C VDD VDD PMOS_STD W=20u L=1u
-MN1 OUT A n1  VSS NMOS_STD W=10u L=1u
-MN2 n1  B n2  VSS NMOS_STD W=10u L=1u
-MN3 n2  C VSS VSS NMOS_STD W=10u L=1u
-COUT OUT VSS 12fF
-.ENDS NAND3
-
-* NAND4 for carry logic
-.SUBCKT NAND4 A B C D OUT VDD VSS
-MP1 OUT A VDD VDD PMOS_STD W=20u L=1u
-MP2 OUT B VDD VDD PMOS_STD W=20u L=1u
-MP3 OUT C VDD VDD PMOS_STD W=20u L=1u
-MP4 OUT D VDD VDD PMOS_STD W=20u L=1u
-MN1 OUT A n1  VSS NMOS_STD W=10u L=1u
-MN2 n1  B n2  VSS NMOS_STD W=10u L=1u
-MN3 n2  C n3  VSS NMOS_STD W=10u L=1u
-MN4 n3  D VSS VSS NMOS_STD W=10u L=1u
-COUT OUT VSS 14fF
-.ENDS NAND4
-
-* NOR-based OR2, OR3, OR4 (via NAND-INV equivalent)
-.SUBCKT OR2 A B OUT VDD VSS
-XNAND NAND2_out A B NAND2_out VDD VSS NAND2
-XINV  NAND2_out OUT VDD VSS INV
-.ENDS OR2
-
-* NAND5 for 5-input carry term
-.SUBCKT NAND5 A B C D E OUT VDD VSS
-MP1 OUT A VDD VDD PMOS_STD W=20u L=1u
-MP2 OUT B VDD VDD PMOS_STD W=20u L=1u
-MP3 OUT C VDD VDD PMOS_STD W=20u L=1u
-MP4 OUT D VDD VDD PMOS_STD W=20u L=1u
-MP5 OUT E VDD VDD PMOS_STD W=20u L=1u
-MN1 OUT A n1  VSS NMOS_STD W=10u L=1u
-MN2 n1  B n2  VSS NMOS_STD W=10u L=1u
-MN3 n2  C n3  VSS NMOS_STD W=10u L=1u
-MN4 n3  D n4  VSS NMOS_STD W=10u L=1u
-MN5 n4  E VSS VSS NMOS_STD W=10u L=1u
-COUT OUT VSS 16fF
-.ENDS NAND5
-
-* ─── CLA Stage subcircuit ────────────────────────────
-* Computes G (generate) and P (propagate) for one bit
-.SUBCKT CLA_STAGE A B G P VDD VSS
-* G = A AND B = NAND(A,B) inverted
-XNAND_G A B nand_g VDD VSS NAND2
-XINV_G  nand_g G VDD VSS INV
-* P = A XOR B (via NAND logic: P = NAND(NAND(A,B), NAND(A,NAND(A,B)), NAND(B,NAND(A,B)))
-* Simplified: P = NAND(A·(A NAND B), B·(A NAND B))
-XNAND_PA A nand_g nand_pa VDD VSS NAND2
-XNAND_PB B nand_g nand_pb VDD VSS NAND2
-XNAND_P  nand_pa nand_pb P VDD VSS NAND2
-.ENDS CLA_STAGE
-
-* ─── Sum bit from P, Ci ───────────────────────────────
-* Sum_i = P_i XOR C_i (since P_i = A_i XOR B_i)
+* ─── XOR2 via 4-NAND ────────────────────────────────────────────────
 .SUBCKT XOR2 A B OUT VDD VSS
 XN1 A   B   w1  VDD VSS NAND2
 XN2 A   w1  w2  VDD VSS NAND2
@@ -107,7 +42,27 @@ XN3 B   w1  w3  VDD VSS NAND2
 XN4 w2  w3  OUT VDD VSS NAND2
 .ENDS XOR2
 
-* ─── Inputs: same worst-case as ripple for fair comparison ───
+* ─── AND2 via NAND+INV ──────────────────────────────────────────────
+.SUBCKT AND2 A B OUT VDD VSS
+XNAND A B nout VDD VSS NAND2
+XINV  nout OUT VDD VSS INV
+.ENDS AND2
+
+* ─── Full adder (for upper 4 bits, carry-in from CLA block) ─────────
+.SUBCKT FA A B CIN SUM COUT VDD VSS
+XN1 A   B   w1   VDD VSS NAND2
+XN2 A   w1  w2   VDD VSS NAND2
+XN3 B   w1  w3   VDD VSS NAND2
+XN4 w2  w3  w4   VDD VSS NAND2
+XN5 w4  CIN w5   VDD VSS NAND2
+XN6 w4  w5  w6   VDD VSS NAND2
+XN7 CIN w5  w7   VDD VSS NAND2
+XN8 w6  w7  SUM  VDD VSS NAND2
+XN9 w1  w5  COUT VDD VSS NAND2
+.ENDS FA
+
+* ─── Inputs: same worst-case as ripple for fair timing comparison ────
+* A = 0xFF, B starts at 0x00 then B[0] pulses to 0xFF = 0x01
 VA0 a0 0 DC 5V
 VA1 a1 0 DC 5V
 VA2 a2 0 DC 5V
@@ -128,88 +83,84 @@ VB7 b7 0 DC 0V
 
 VCIN cin0 0 DC 0V
 
-* ─── Generate and Propagate for all 8 bits ───────────
-XCLA0 a0 b0 g0 p0 vdd 0 CLA_STAGE
-XCLA1 a1 b1 g1 p1 vdd 0 CLA_STAGE
-XCLA2 a2 b2 g2 p2 vdd 0 CLA_STAGE
-XCLA3 a3 b3 g3 p3 vdd 0 CLA_STAGE
-XCLA4 a4 b4 g4 p4 vdd 0 CLA_STAGE
-XCLA5 a5 b5 g5 p5 vdd 0 CLA_STAGE
-XCLA6 a6 b6 g6 p6 vdd 0 CLA_STAGE
-XCLA7 a7 b7 g7 p7 vdd 0 CLA_STAGE
+* ─── Generate bits: Gi = Ai AND Bi ──────────────────────────────────
+XGEN0 a0 b0 g0 vdd 0 AND2
+XGEN1 a1 b1 g1 vdd 0 AND2
+XGEN2 a2 b2 g2 vdd 0 AND2
+XGEN3 a3 b3 g3 vdd 0 AND2
 
-* ─── Carry lookahead logic (parallel computation) ────
-* C1 = G0 + P0·C0
-* Implemented as: C1 = NOT(NAND(NOT(G0), NOT(P0·C0)))
-* Simplified to AOI (AND-OR-INVERT) equivalent:
+* ─── Propagate bits: Pi = Ai XOR Bi ─────────────────────────────────
+XPROP0 a0 b0 p0 vdd 0 XOR2
+XPROP1 a1 b1 p1 vdd 0 XOR2
+XPROP2 a2 b2 p2 vdd 0 XOR2
+XPROP3 a3 b3 p3 vdd 0 XOR2
 
-* C1_n = NAND(G0, P0·C0_n_term)
-* Use: C1 = G0 OR (P0 AND C0)
-* NAND-of-NAND form: C1 = NAND(NAND(G0,G0), NAND(P0,C0))
-XNAND_C1A g0  g0   n_c1a vdd 0 NAND2
-XNAND_C1B p0  cin0 n_c1b vdd 0 NAND2
-XNAND_C1  n_c1a n_c1b c1 vdd 0 NAND2
+* ─── Carry lookahead for bits 0-3 ────────────────────────────────────
+* C1 = G0 + P0*C0  =  NAND(NOT(G0), NOT(P0*C0))
+*   Implemented as: C1 = NAND(NAND(G0,G0), NAND(P0,C0))
+XNAND_C1A g0  g0    n1a vdd 0 NAND2
+XNAND_C1B p0  cin0  n1b vdd 0 NAND2
+XNAND_C1  n1a n1b   c1  vdd 0 NAND2
 
-* C2 = G1 + P1·G0 + P1·P0·C0
-XNAND_C2A g1       g1       n_c2a vdd 0 NAND2
-XNAND_C2B p1 g0    n_c2b_ab n_c2b_out vdd 0 NAND2
-XNAND_C2C p1 p0    n_c2c_ab vdd 0 NAND2
-XNAND_C2CC n_c2c_ab cin0 n_c2c vdd 0 NAND2
-XNAND_C2  n_c2a n_c2b_out n_c2c c2 vdd 0 NAND3
+* C2 = G1 + P1*G0 + P1*P0*C0
+* = NAND(NOT(G1), NOT(P1*G0), NOT(P1*P0*C0))
+* Build via NAND-NAND:
+XNAND_C2A g1       g1    n2a  vdd 0 NAND2
+XNAND_C2B p1       g0    n2b  vdd 0 NAND2
+XNAND_C2CP p1      p0    n2cp vdd 0 NAND2
+XNAND_C2C  n2cp   cin0   n2c  vdd 0 NAND2
+* C2 = NAND(n2a, n2b, n2c) -- use NAND3 approximated as NAND2+NAND2
+XNAND_C2AB n2a    n2b    n2ab vdd 0 NAND2
+XINV_C2AB  n2ab   n2ab_b vdd 0 INV
+XNAND_C2F  n2ab_b n2c    c2   vdd 0 NAND2
 
-* C3 = G2 + P2·G1 + P2·P1·G0 + P2·P1·P0·C0
-XNAND_C3A g2 g2       n_c3a  vdd 0 NAND2
-XNAND_C3B p2 g1       n_c3b  vdd 0 NAND2
-XNAND_C3C p2 p1       n_c3c1 vdd 0 NAND2
-XNAND_C3C2 n_c3c1 g0  n_c3c  vdd 0 NAND2
-XNAND_C3D p2 p1        n_c3d1 vdd 0 NAND2
-XNAND_C3D2 n_c3d1 p0   n_c3d2 vdd 0 NAND2
-XNAND_C3D3 n_c3d2 cin0 n_c3d  vdd 0 NAND2
-XNAND_C3  n_c3a n_c3b n_c3c n_c3d c3 vdd 0 NAND4
+* C3 = G2 + P2*G1 + P2*P1*G0 + P2*P1*P0*C0
+XNAND_C3A g2       g2    n3a  vdd 0 NAND2
+XNAND_C3B p2       g1    n3b  vdd 0 NAND2
+XNAND_C3CP p2      p1    n3cp vdd 0 NAND2
+XNAND_C3C  n3cp    g0    n3c  vdd 0 NAND2
+XNAND_C3DP p2      p1    n3dp vdd 0 NAND2
+XNAND_C3D2 n3dp    p0    n3d2 vdd 0 NAND2
+XNAND_C3D  n3d2   cin0   n3d  vdd 0 NAND2
+XNAND_C3AB n3a    n3b    n3ab vdd 0 NAND2
+XINV_C3AB  n3ab   n3ab_b vdd 0 INV
+XNAND_C3CD n3c    n3d    n3cd vdd 0 NAND2
+XINV_C3CD  n3cd   n3cd_b vdd 0 INV
+XNAND_C3F  n3ab_b n3cd_b c3  vdd 0 NAND2
 
-* C4-C8: same pattern (abbreviated for netlength — Python generator handles full expansion)
-* For timing measurement, C4 through C8 use same AOI structure
-* C4 uses 5-input NAND
-XNAND_C4A g3 g3           n_c4a  vdd 0 NAND2
-XNAND_C4B p3 g2            n_c4b  vdd 0 NAND2
-XNAND_C4C p3 p2            n_c4c1 vdd 0 NAND2
-XNAND_C4C2 n_c4c1 g1       n_c4c  vdd 0 NAND2
-XNAND_C4D p3 p2             n_c4d1 vdd 0 NAND2
-XNAND_C4D2 n_c4d1 p1        n_c4d2 vdd 0 NAND2
-XNAND_C4D3 n_c4d2 g0        n_c4d  vdd 0 NAND2
-XNAND_C4E p3 p2             n_c4e1 vdd 0 NAND2
-XNAND_C4E2 n_c4e1 p1        n_c4e2 vdd 0 NAND2
-XNAND_C4E3 n_c4e2 p0        n_c4e3 vdd 0 NAND2
-XNAND_C4E4 n_c4e3 cin0      n_c4e  vdd 0 NAND2
-XNAND_C4  n_c4a n_c4b n_c4c n_c4d n_c4e c4 vdd 0 NAND5
+* C4 = G3 + P3*G2 + P3*P2*G1 + P3*P2*P1*G0 + P3*P2*P1*P0*C0
+XNAND_C4A  g3       g3     n4a  vdd 0 NAND2
+XNAND_C4B  p3       g2     n4b  vdd 0 NAND2
+XNAND_C4CP p3       p2     n4cp vdd 0 NAND2
+XNAND_C4C  n4cp     g1     n4c  vdd 0 NAND2
+XNAND_C4DP p3       p2     n4dp vdd 0 NAND2
+XNAND_C4D2 n4dp     p1     n4d2 vdd 0 NAND2
+XNAND_C4D  n4d2     g0     n4d  vdd 0 NAND2
+XNAND_C4EP p3       p2     n4ep vdd 0 NAND2
+XNAND_C4E2 n4ep     p1     n4e2 vdd 0 NAND2
+XNAND_C4E3 n4e2     p0     n4e3 vdd 0 NAND2
+XNAND_C4E  n4e3    cin0    n4e  vdd 0 NAND2
+XNAND_C4AB n4a     n4b     n4ab vdd 0 NAND2
+XINV_C4AB  n4ab    n4ab_b  vdd 0 INV
+XNAND_C4CD n4c     n4d     n4cd vdd 0 NAND2
+XINV_C4CD  n4cd    n4cd_b  vdd 0 INV
+XNAND_C4E_AB n4ab_b n4cd_b n4abc vdd 0 NAND2
+XINV_C4ABC n4abc   n4abc_b vdd 0 INV
+XNAND_C4F  n4abc_b n4e     c4   vdd 0 NAND2
 
-* C5-C8 abbreviated — connect c4 forward in ripple for upper 4 bits
-* (realistic CLA uses 4-bit groups; upper group uses c4 as carry-in)
-XRFA4 a4 b4 c4  cla_sum4 c5 vdd 0 FA_CLA
-XRFA5 a5 b5 c5  cla_sum5 c6 vdd 0 FA_CLA
-XRFA6 a6 b6 c6  cla_sum6 c7 vdd 0 FA_CLA
-XRFA7 a7 b7 c7  cla_sum7 c8 vdd 0 FA_CLA
+* ─── Sum bits 0-3: Si = Pi XOR Ci ───────────────────────────────────
+XXORS0 p0 cin0 cla_sum0 vdd 0 XOR2
+XXORS1 p1 c1   cla_sum1 vdd 0 XOR2
+XXORS2 p2 c2   cla_sum2 vdd 0 XOR2
+XXORS3 p3 c3   cla_sum3 vdd 0 XOR2
 
-* ─── FA_CLA subcircuit (for upper bits — sum only, carry from CLA logic) ───
-.SUBCKT FA_CLA A B CIN SUM COUT VDD VSS
-XN1 A   B   w1   VDD VSS NAND2
-XN2 A   w1  w2   VDD VSS NAND2
-XN3 B   w1  w3   VDD VSS NAND2
-XN4 w2  w3  w4   VDD VSS NAND2
-XN5 w4  CIN w5   VDD VSS NAND2
-XN6 w4  w5  w6   VDD VSS NAND2
-XN7 CIN w5  w7   VDD VSS NAND2
-XN8 w6  w7  SUM  VDD VSS NAND2
-XN9 w1  w5  COUT VDD VSS NAND2
-.ENDS FA_CLA
+* ─── Upper 4 bits: standard FA with c4 as carry-in ──────────────────
+XFA4 a4 b4 c4  cla_sum4 c5 vdd 0 FA
+XFA5 a5 b5 c5  cla_sum5 c6 vdd 0 FA
+XFA6 a6 b6 c6  cla_sum6 c7 vdd 0 FA
+XFA7 a7 b7 c7  cla_sum7 c8 vdd 0 FA
 
-* ─── Sum outputs for lower 4 bits ────────────────────
-XXOR_S0 p0 cin0 cla_sum0 vdd 0 XOR2
-XXOR_S1 p1 c1   cla_sum1 vdd 0 XOR2
-XXOR_S2 p2 c2   cla_sum2 vdd 0 XOR2
-XXOR_S3 p3 c3   cla_sum3 vdd 0 XOR2
-
-* Load capacitance
+* ─── Load capacitance ────────────────────────────────────────────────
 CL0 cla_sum0 0 20fF
 CL1 cla_sum1 0 20fF
 CL2 cla_sum2 0 20fF
@@ -222,9 +173,12 @@ CLCO c8 0 20fF
 
 .TRAN 0.05ns 120ns
 
-* Measure CLA propagation delay (same trigger as ripple for fair comparison)
+* Measure CLA propagation delay
+* tpd_cla: time from b0 rising to c4 (lookahead carry) settling
 .MEASURE TRAN tpd_cla TRIG V(b0) VAL=2.5 RISE=1 TARG V(c4) VAL=2.5 CROSS=1
+* tpd_cla_sum: time to final sum7 (includes upper ripple)
+.MEASURE TRAN tpd_cla_sum TRIG V(b0) VAL=2.5 RISE=1 TARG V(cla_sum7) VAL=2.5 CROSS=1
 
-.PRINT TRAN V(b0) V(cla_sum0) V(cla_sum7) V(c4) V(c8)
+.PRINT TRAN V(b0) V(c1) V(c4) V(cla_sum0) V(cla_sum3) V(cla_sum7) V(c8)
 
 .END

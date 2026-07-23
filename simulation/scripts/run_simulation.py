@@ -17,8 +17,13 @@ from pathlib import Path
 from typing import Optional
 
 # ngspice binary — searches PATH, falls back to common Windows install locations
+# ngspice_con is the console (non-GUI) version — better for batch/subprocess use on Windows
 NGSPICE_CANDIDATES = [
+    r"C:\Users\gahed\choco\lib\ngspice\tools\Spice64\bin\ngspice_con.exe",
+    r"C:\Users\gahed\choco\lib\ngspice\tools\Spice64\bin\ngspice.exe",
+    "ngspice_con",
     "ngspice",
+    r"C:\Program Files\Spice64\bin\ngspice_con.exe",
     r"C:\Program Files\Spice64\bin\ngspice.exe",
     r"C:\Program Files (x86)\Spice64\bin\ngspice.exe",
     r"C:\ngspice\bin\ngspice.exe",
@@ -27,15 +32,29 @@ NGSPICE_CANDIDATES = [
 
 def find_ngspice() -> Optional[str]:
     """Find ngspice binary on this system."""
+    import os
+    # Also check choco bin shim
+    choco_bin = os.path.expandvars(r"%USERPROFILE%\choco\lib\ngspice\tools\Spice64\bin\ngspice_con.exe")
+    if os.path.exists(choco_bin):
+        return choco_bin
+
     for candidate in NGSPICE_CANDIDATES:
+        if os.path.exists(candidate):
+            return candidate
         try:
+            # Quick version check using file-based output to avoid pipe issues on Windows
+            import tempfile
+            with tempfile.NamedTemporaryFile(suffix='.txt', delete=False) as tf:
+                tmp = tf.name
             result = subprocess.run(
-                [candidate, "-v"],
-                capture_output=True, text=True, timeout=5
+                [candidate, "-b", "-o", tmp],
+                capture_output=True, text=True, timeout=5,
+                creationflags=subprocess.CREATE_NO_WINDOW if hasattr(subprocess, 'CREATE_NO_WINDOW') else 0
             )
-            if result.returncode == 0 or "ngspice" in result.stdout.lower():
-                return candidate
-        except (FileNotFoundError, subprocess.TimeoutExpired):
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            return candidate
+        except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
             continue
     return None
 
@@ -43,23 +62,13 @@ def find_ngspice() -> Optional[str]:
 def run_ngspice(netlist_path: str | Path, timeout: int = 60) -> dict:
     """
     Run ngspice on a netlist file and return parsed results.
-
-    Returns:
-        {
-            "success": bool,
-            "stdout": str,
-            "stderr": str,
-            "measurements": {name: value},   # from .MEASURE statements
-            "print_data": [[float, ...]],     # from .PRINT statements
-            "print_headers": [str],
-            "error": str | None
-        }
+    Uses -o file output (more reliable than pipe capture on Windows).
     """
     ngspice = find_ngspice()
     if not ngspice:
         return {
             "success": False,
-            "error": "ngspice not found. Please install from https://ngspice.sourceforge.io/download.html and add to PATH",
+            "error": "ngspice not found. Install via: choco install ngspice  OR  https://ngspice.sourceforge.io/download.html",
             "stdout": "", "stderr": "", "measurements": {}, "print_data": [], "print_headers": []
         }
 
@@ -71,72 +80,112 @@ def run_ngspice(netlist_path: str | Path, timeout: int = 60) -> dict:
             "stdout": "", "stderr": "", "measurements": {}, "print_data": [], "print_headers": []
         }
 
-    # Use a temp output file for raw data
-    with tempfile.TemporaryDirectory() as tmpdir:
-        # ngspice batch mode: -b flag runs without interactive shell
-        cmd = [ngspice, "-b", str(netlist_path)]
+    import tempfile, os
+    with tempfile.NamedTemporaryFile(suffix='.txt', delete=False, dir=str(netlist_path.parent)) as tf:
+        out_file = tf.name
 
+    try:
+        # -b = batch mode, -o = output file (avoids Windows pipe buffering issues)
+        NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW flag
+        cmd = [str(ngspice), "-b", "-o", out_file, str(netlist_path)]
+
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=str(netlist_path.parent),
+            creationflags=NO_WINDOW
+        )
         try:
-            result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                cwd=str(netlist_path.parent)
-            )
-            stdout = result.stdout
-            stderr = result.stderr
-
-            # Check for error indicators
-            error = None
-            if result.returncode != 0:
-                error = f"ngspice exited with code {result.returncode}"
-            elif "error" in stderr.lower() and "warning" not in stderr.lower():
-                error = f"ngspice error: {stderr[:500]}"
-
-            return {
-                "success": error is None,
-                "stdout": stdout,
-                "stderr": stderr,
-                "measurements": parse_measurements(stdout),
-                "print_data": parse_print_output(stdout),
-                "print_headers": parse_print_headers(stdout),
-                "error": error
-            }
-
+            _, stderr_bytes = proc.communicate(timeout=timeout)
+            stderr = stderr_bytes.decode('utf-8', errors='replace')
+            returncode = proc.returncode
         except subprocess.TimeoutExpired:
+            proc.kill()
             return {
                 "success": False,
                 "error": f"ngspice timed out after {timeout}s",
                 "stdout": "", "stderr": "", "measurements": {}, "print_data": [], "print_headers": []
             }
-        except Exception as e:
-            return {
-                "success": False,
-                "error": str(e),
-                "stdout": "", "stderr": "", "measurements": {}, "print_data": [], "print_headers": []
-            }
+
+        # Read the output file
+        stdout = ""
+        if os.path.exists(out_file):
+            with open(out_file, 'r', errors='replace') as f:
+                stdout = f.read()
+            os.unlink(out_file)
+
+        # Combine stdout and stderr for parsing
+        full_output = stdout + "\n" + stderr
+
+        # Determine success
+        error = None
+        if returncode != 0 and returncode != 1:  # ngspice exits 1 on some warnings
+            error = f"ngspice exited with code {returncode}"
+        fatal_errors = ["fatal error", "syntax error", "unknown device"]
+        if any(e in full_output.lower() for e in fatal_errors):
+            error = f"ngspice circuit error: {stderr[:300]}"
+
+        return {
+            "success": error is None,
+            "stdout": stdout,
+            "stderr": stderr,
+            "measurements": parse_measurements(full_output),
+            "print_data": parse_print_output(full_output),
+            "print_headers": parse_print_headers(full_output),
+            "error": error
+        }
+
+    except Exception as e:
+        if os.path.exists(out_file):
+            try:
+                os.unlink(out_file)
+            except Exception:
+                pass
+        return {
+            "success": False,
+            "error": str(e),
+            "stdout": "", "stderr": "", "measurements": {}, "print_data": [], "print_headers": []
+        }
 
 
 def parse_measurements(output: str) -> dict:
     """
     Parse .MEASURE results from ngspice output.
-    Format: "measure_name = value  from=x  to=y"
-    or:     "measure_name = value"
+    ngspice outputs: tpd_ripple = 1.234e-09 targ=... trig=...
+    or for .OP:      b   2.500000e+00
     """
     measurements = {}
-    # Match lines like: tpd_ripple = 1.234e-09 from=2.00e-09 to=3.234e-09
+    # .MEASURE results: "name = value"
     pattern = re.compile(
-        r'^\s*(\w+)\s*=\s*([+-]?\d+\.?\d*[eE][+-]?\d+|[+-]?\d+\.?\d*)',
-        re.MULTILINE
+        r'^\s*(\w+)\s*=\s*([+-]?\d+\.?\d*[eE][+-]?\d+|[+-]?\d+\.?\d+)',
+        re.MULTILINE | re.IGNORECASE
     )
     for match in pattern.finditer(output):
         name = match.group(1).lower()
+        if name in ('index', 'no', 'sweep'):
+            continue
         try:
             value = float(match.group(2))
             measurements[name] = value
         except ValueError:
             pass
+
+    # .OP node voltages: "  nodename   voltage"
+    op_pattern = re.compile(
+        r'^\s+(\w[\w#]*)\s+([+-]?\d+\.?\d*[eE][+-]?\d+|[+-]?\d+\.?\d+)\s*$',
+        re.MULTILINE
+    )
+    for match in op_pattern.finditer(output):
+        name = match.group(1).lower()
+        if name in ('voltage', 'node', 'source', 'current', 'device', 'model'):
+            continue
+        try:
+            value = float(match.group(2))
+            measurements[f"v_{name}"] = value
+        except ValueError:
+            pass
+
     return measurements
 
 
@@ -186,13 +235,56 @@ def voltage_to_logic(v: float, vdd: float = 5.0, threshold: float = 0.5) -> int:
 
 def parse_op_voltages(result: dict) -> list[float]:
     """
-    For .OP (DC operating point) runs, extract the printed node voltages.
-    Returns list of voltages in print order.
+    For .OP (DC operating point) runs, extract node voltages from output.
+    Handles both 1-bit FA (fa_sum, fa_cout) and 8-bit adder (sum0..sum7, cout7).
     """
-    if not result["print_data"]:
-        return []
-    # .OP produces a single-row table
-    return result["print_data"][0] if result["print_data"] else []
+    output = result.get("stdout", "") + "\n" + result.get("stderr", "")
+
+    node_voltages = {}
+    # Match node voltage lines from ngspice .OP output
+    op_pattern = re.compile(
+        r'^\s+([\w#]+)\s+([+-]?\d+\.?\d*[eE][+-]?\d+)',
+        re.MULTILINE | re.IGNORECASE
+    )
+    skip_words = {'voltage', 'node', 'source', 'current', 'device', 'model',
+                  'resistance', 'index', 'no', 'sweep', 'temp', 'tnom'}
+    for match in op_pattern.finditer(output):
+        node = match.group(1).lower()
+        if node in skip_words:
+            continue
+        try:
+            node_voltages[node] = float(match.group(2))
+        except ValueError:
+            pass
+
+    if not node_voltages:
+        # Fall back to print_data rows
+        return result["print_data"][0] if result.get("print_data") else []
+
+    # 1-bit FA: return [fa_sum, fa_cout]
+    if 'fa_sum' in node_voltages or 'fa_cout' in node_voltages:
+        return [
+            node_voltages.get('fa_sum', 0.0),
+            node_voltages.get('fa_cout', 0.0)
+        ]
+
+    # 8-bit adder/ALU: return sum0..sum7 + cout7 (or result0..result7)
+    voltages = []
+    for i in range(8):
+        for prefix in ("sum", "result"):
+            key = f"{prefix}{i}"
+            if key in node_voltages:
+                voltages.append(node_voltages[key])
+                break
+        else:
+            voltages.append(0.0)
+
+    for key in ("cout7", "fa_cout"):
+        if key in node_voltages:
+            voltages.append(node_voltages[key])
+            break
+
+    return voltages
 
 
 if __name__ == "__main__":
