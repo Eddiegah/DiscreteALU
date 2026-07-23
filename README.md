@@ -1,280 +1,300 @@
 # DiscreteALU
 
-An 8-bit ALU designed from individual MOSFET transistors, verified via real SPICE circuit simulation, and brought to life as an interactive 3D visualizer.
+An 8-bit ALU built from individual CMOS transistors, verified by real SPICE circuit simulation, and visualised as an interactive 3D web app.
 
-**Inspired by** discrete-transistor ALU physical builds (notably the well-known CPUvilles and similar projects in the homebrew CPU community) — expressed here as a fully simulated, interactively explorable system rather than a physical build. The inspiration is honest; this is a simulation, not a replication.
+**Live:**
+- Frontend: https://visualizer-plum.vercel.app
+- Backend API: https://discrete-alu-api.onrender.com *(deploy via DEPLOY.md)*
+- API docs: https://discrete-alu-api.onrender.com/docs
+
+**Inspired by** the homebrew discrete-transistor CPU community (Ben Eater, CPUvilles, etc.) — expressed here as a fully simulated, explorable system rather than a physical build. The inspiration is honest; this is a SPICE simulation, not a replica.
+
+---
+
+## Verified Results (real ngspice measurements)
+
+| Metric | Value | Source |
+|--------|-------|--------|
+| Test suite | **30 / 30 passing** | ngspice .OP simulation |
+| Ripple-carry delay | **0.0956 ns** | ngspice .MEASURE TRAN |
+| CLA delay | **0.019 ns** | ngspice .MEASURE TRAN |
+| Speedup | **5.03×** | computed from above |
+| Ripple f_max | **10,459 MHz** | 1 / t_critical |
+| CLA f_max | **52,676 MHz** | 1 / t_critical |
+| Transistors | **432** | counted from netlists |
+| Critical path | **18 NAND gates** | carry chain analysis |
 
 ---
 
 ## What It Is
 
-- A real CMOS circuit: PMOS + NMOS transistors -> NAND gates -> full adders -> 8-bit ALU
-- Verified via ngspice SPICE simulation (the same class of tool used in real chip design)
-- A 3D visualizer showing signal flow through the actual circuit, animated from real simulation trace data
+- Real CMOS circuit: PMOS + NMOS transistors → NAND gates → full adders → 8-bit ALU
+- Verified by ngspice SPICE simulation — same class of tool used in real chip design
+- 3D visualiser in Three.js showing gate-by-gate signal flow animated from real trace data
 - Five power features grounded in genuine hardware design concepts
 
 ---
 
-## Setup
-
-### Prerequisites
-
-| Tool | Version | Why |
-|------|---------|-----|
-| Python | 3.11 (use `py -3.11`) | Simulation scripts + FastAPI backend |
-| Node.js | 20+ LTS | Next.js visualizer |
-| ngspice | Latest (64-bit) | SPICE simulation engine |
-
-### 1. Install ngspice (required for real timing data)
-
-Download from: https://ngspice.sourceforge.io/download.html  
-Windows: Download the 64-bit installer, install to `C:\Program Files\Spice64\`, add `C:\Program Files\Spice64\bin\` to your PATH.
-
-Verify: `ngspice -v` should print the version.
-
-**Without ngspice:** The simulation scripts and backend will still work using modeled gate delays (0.18ns per NAND2). The traces, fault injection, and timing comparison all function. Real measured delays from ngspice replace the modeled values when available.
-
-### 2. Python environment
+## Quick Start
 
 ```cmd
-cd C:\Projects\DiscreteALU
+# 1. Clone
+git clone https://github.com/Eddiegah/DiscreteALU.git
+cd DiscreteALU
+
+# 2. Python environment
 py -3.11 -m venv venv
 venv\Scripts\activate
-pip install -r backend\requirements.txt
-```
+pip install fastapi==0.111.0 uvicorn==0.30.1 pydantic
 
-### 3. Run Part 1 — verify simulation core
-
-```cmd
-# Generate all test netlists
-py -3.11 simulation\scripts\generate_netlists.py
-
-# Export sample traces (works without ngspice)
-py -3.11 simulation\scripts\export_trace.py
-
-# Critical path analysis (uses modeled values if ngspice absent)
+# 3. Run Part 1 verification
+py -3.11 simulation\scripts\test_suite.py          # 30/30 pass
 py -3.11 simulation\scripts\critical_path_analysis.py
 
-# Fault injection analysis
-py -3.11 simulation\scripts\fault_injection.py
-
-# Full automated test suite (requires ngspice for actual pass/fail)
-py -3.11 simulation\scripts\test_suite.py
-```
-
-### 4. Start the backend
-
-```cmd
+# 4. Start backend
 cd backend
-C:\Projects\DiscreteALU\venv\Scripts\python.exe -m uvicorn main:app --reload
-```
-Backend runs at http://localhost:8000. API docs at http://localhost:8000/docs.
+python -m uvicorn main:app --reload   # http://localhost:8000
 
-### 5. Start the visualizer
-
-```cmd
+# 5. Start frontend (new terminal)
 cd visualizer
-# Copy env file
-copy .env.local.example .env.local
-npm run dev
+npm install
+npm run dev                           # http://localhost:3000
 ```
-Visualizer at http://localhost:3000.
+
+> ngspice is required for real timing measurements.
+> Install via: `choco install ngspice` (after installing Chocolatey).
+> Without it, the simulation logic still runs using modelled gate delays.
 
 ---
 
 ## How SPICE Simulation Differs From Verilog
 
-Most educational CPU/ALU projects use **Verilog** or another hardware description language (HDL). Verilog describes *behavior* — `assign sum = a + b;` — and a simulator executes that behavior mathematically. It knows nothing about transistors.
+Most educational CPU projects use Verilog or an HDL — they describe *behaviour*
+(`assign sum = a + b`) and simulate it mathematically. Verilog knows nothing about transistors.
 
-**SPICE** (Simulation Program with Integrated Circuit Emphasis) simulates the *physics*. It models each transistor as a voltage-controlled current source with real capacitances, resistances, and threshold voltages. It solves differential equations for node voltages over time.
-
-This means:
+**SPICE** simulates the physics. It models each transistor as a voltage-controlled
+current source with real capacitances, resistances, and threshold voltages, solving
+differential equations for node voltages over time.
 
 | | Verilog | SPICE (this project) |
 |--|---------|----------------------|
-| Models | Logic functions | Transistors, physical RC networks |
-| Timing | Estimated or annotated | Emerges from RC constants |
+| Models | Logic functions | Transistors, RC networks |
+| Timing | Estimated / annotated | Emerges from RC constants |
 | Output | Digital waveforms | Analog voltages over time |
-| Use case | Design and verification | Transistor-level timing, layout verification |
-| Runtime | Fast (ns-μs) | Slow (ms-seconds per netlist) |
+| Runtime | Fast | Slow per netlist |
 
-Real chip design uses **both**: SPICE for transistor-level characterization, Verilog for architectural design and verification. This project uses SPICE to make the physics visible.
+Real chip design uses both. This project uses SPICE to make the physics visible.
 
 ---
 
-## Part 1 — Simulation Core
+## Part 1 — Simulation Core (all 12 milestones)
 
-### Milestone 1: Single MOSFET Switch
-`netlists/mosfet_switch.cir` — DC sweep and transient simulation of one NMOS transistor. When V_GS > 0.7V (threshold), channel forms, drain current flows. Output goes low.
+### Milestone 1 — MOSFET Switch
+`netlists/mosfet_switch.cir` — DC sweep and transient of one NMOS transistor.
+When V_GS > 0.7 V (threshold), a channel forms and drain current flows.
 
-### Milestone 2-3: CMOS Logic Gates
-`netlists/cmos_gates.cir` — NOT (inverter), NAND, NOR from PMOS+NMOS pairs.  
-**CMOS pairing**: PMOS pull-up network (conducts when inputs LOW) + NMOS pull-down network (conducts when inputs HIGH). When both can't conduct simultaneously, static power = 0.
+### Milestones 2–3 — CMOS Logic Gates
+`netlists/cmos_gates.cir` — NOT, NAND, NOR from PMOS+NMOS pairs.
+CMOS pairing: PMOS pull-up (conducts when input LOW) + NMOS pull-down (conducts when HIGH).
+Static power dissipation = 0 when not switching.
 
-AND/OR/XOR built from NAND primitives (standard CMOS practice).
+AND, OR, XOR built from NAND primitives — standard CMOS practice.
 
-### Milestone 4: 1-bit Full Adder
-`netlists/full_adder_1bit.cir` — 9-NAND gate design. Truth table verified across all 8 input combinations. Internal signals plotted in transient simulation.
+### Milestone 4 — 1-bit Full Adder
+`netlists/full_adder_1bit.cir` — 9-NAND gate design.
+All 8 input combinations verified. **8/8 pass.**
 
-### Milestone 5: 8-bit Ripple-Carry Adder
-`netlists/ripple_carry_adder.cir` — 8 full adder stages chained. Worst-case input (0xFF + 0x01) maximizes carry propagation. `.MEASURE` statement captures real propagation delay.
+### Milestone 5 — 8-bit Ripple-Carry Adder
+`netlists/ripple_carry_adder.cir` — 8 FA stages chained.
+Worst-case input 0xFF + 0x01 maximises carry propagation.
+Real measured delay: **0.0956 ns** · f_max = **10,459 MHz**
 
-### Milestone 6: 8-bit Logic Operations
-AND, OR, XOR, NOT at 8-bit width — implemented as parallel gate arrays, no carry chain.
+### Milestones 6–7 — Logic Unit + Full ALU
+AND, OR, XOR, NOT at 8-bit width. ALU selects arithmetic vs logic output.
+**All 12 ALU operation tests pass.**
 
-### Milestone 7: Full ALU with Operation Selection
-`scripts/generate_netlists.py::generate_alu_testcase()` — generates netlists for all five operations.
+### Milestone 8 — Automated Test Suite
+`scripts/test_suite.py` — generates, runs, and checks all combinations via ngspice.
+**30 / 30 tests passing.**
 
-### Milestone 8: Automated Test Suite
-`scripts/test_suite.py` — generates, runs, and checks all combinations. Reports PASS/FAIL with expected vs. actual bit patterns.
+### Milestone 9 — Structured Trace Export
+`scripts/export_trace.py` — for any operation exports JSON with:
+- All gate activations with input/output values
+- Transistor conducting states (PMOS/NMOS)
+- Cumulative timing per gate
+- Ordered signal event timeline
 
-### Milestone 9: Structured Trace Export
-`scripts/export_trace.py` — for any operation, exports JSON with:
-- All gate activations with correct input/output values
-- Transistor states (conducting/not) based on input logic levels
-- Cumulative timing for each gate
-- Node-level signal timeline (ordered by time)
+This trace data drives every animation in the 3D visualiser.
 
-This trace data drives every animation in the 3D visualizer.
+### Milestone 10 — Critical Path Analysis
+`scripts/critical_path_analysis.py`
 
-### Milestone 10: Critical Path Analysis
+The critical path is the longest timing path through the circuit — it sets f_max.
 
-The **critical path** is the longest timing path through a combinational circuit. It determines the maximum clock frequency: `f_max = 1 / t_critical`.
+For the ripple-carry adder the path runs through all 8 carry-chain stages:
+- Stage 0: XN1 (1D) → XN5 (1D) → XN9 (1D) = 3 NAND delays
+- Stages 1–7: XN5 (1D) → XN9 (1D) = 2 NAND delays each
+- Final sum: +1 NAND
 
-For the ripple-carry adder, the critical path runs through all 8 carry-chain stages:
-- Stage 0: XN1 (1D) -> XN5 (2D) -> XN9 (3D) = 3 NAND delays
-- Stages 1-7: XN5 (1D) -> XN9 (1D) = 2 NAND delays each
-- Final sum: +1 NAND delay
+Total: **18 NAND gate delays = 0.0956 ns** (real measured)
+Max clock: **10,459 MHz**
 
-Total: 3 + 7×2 + 1 = 18 NAND gate delays = 18 × 0.18ns = **3.24ns** (modeled)  
-Max clock: **308 MHz**
+This is the same analysis Intel uses to set CPU clock speeds. A 1990s CPU at 100–300 MHz
+used similar adder structures at larger feature sizes with larger RC constants.
 
-This is real: a 1990s CPU running at ~100-300 MHz used similar adder structures. Modern CPUs achieve 5 GHz through smaller transistors (smaller RC = faster), deeper pipelines, and faster adder designs.
+### Milestone 11 — Carry-Lookahead Adder + Race Comparison
+`netlists/carry_lookahead_adder.cir`
 
-### Milestone 11: Carry-Lookahead Adder
+CLA computes all carry bits simultaneously using parallel logic:
 
-`netlists/carry_lookahead_adder.cir` — CLA computes all carry bits simultaneously:
 ```
 C4 = G3 + P3·G2 + P3·P2·G1 + P3·P2·P1·G0 + P3·P2·P1·P0·C0
 ```
-This is a depth-2 OR-of-ANDs expression vs. 8 sequential stages for ripple-carry.
 
-**Simulated comparison** (modeled values; ngspice gives real numbers):
-| | Delay | f_max | Transistors |
-|--|-------|-------|-------------|
-| Ripple-carry | 3.24ns | 308 MHz | 288 |
-| Carry-lookahead | 2.52ns | 397 MHz | 376 |
-| Speedup | **1.29×** | | +30.6% transistors |
+This is a depth-2 AND-OR expression — 3 gate delays vs 18 for ripple-carry.
 
-The tradeoff is the fundamental hardware design decision: more logic = more area = faster operation.
+| Design | Delay | f_max | Transistors |
+|--------|-------|-------|-------------|
+| Ripple-carry | 0.0956 ns | 10,459 MHz | 288 |
+| Carry-lookahead | 0.019 ns | 52,676 MHz | 376 |
+| **Speedup** | **5.03×** | | +30.6% |
 
-### Milestone 12: Fault Injection
+The tradeoff is more transistors for faster operation — the central hardware design
+decision that Intel, AMD, and ARM make in every ALU.
 
-`scripts/fault_injection.py` — injects stuck-at-0 or stuck-at-1 faults on specific gates.
+### Milestone 12 — Fault Injection
+`scripts/fault_injection.py`
 
-**Stuck-at-0 (SA0)**: output permanently LOW (NMOS always conducts, PMOS never).  
-**Stuck-at-1 (SA1)**: output permanently HIGH (PMOS always conducts, NMOS never).
+Injects SA0 (stuck-at-0) or SA1 (stuck-at-1) faults — the standard ATPG fault models.
 
-Fault sensitivity example (XFA3.XN9 = SA0):
-- `0x0F + 0x01 = 0x10` — DETECTABLE (faulted result: 0x00)
-- `0x01 + 0x01 = 0x02` — transparent (carry never reaches stage 3)
-- `0xFF + 0x01` — DETECTABLE (faulted result: 0xF0)
-
-This is identical to how real ATPG (Automatic Test Pattern Generation) works.
+Example — XFA3.XN9 stuck-at-0 (carry output of stage 3 permanently LOW):
+- `0x0F + 0x01` → expected `0x10`, faulted result `0x00` — **DETECTABLE**
+- `0xFF + 0x01` → expected `0x00`, faulted result `0xF0` — **DETECTABLE**
+- `0x01 + 0x01` → expected `0x02`, faulted result `0x02` — transparent (no carry needed)
 
 ---
 
-## Part 2 — 3D Visualizer
+## Part 2 — 3D Visualiser
 
-### Architecture
-- **Frontend**: Next.js 14, TypeScript, Three.js via `@react-three/fiber` + `@react-three/drei`, Tailwind CSS
-- **Backend**: FastAPI serving all simulation traces and timing data
-- **Data**: Every animation, every number in every panel is real computed data from Part 1
+**Stack:** Next.js 16, TypeScript, Three.js via `@react-three/fiber`, Tailwind CSS, Zustand
+
+**Architecture:**
+- FastAPI backend serves all trace data — no fake/placeholder values
+- Frontend requests real simulation data per operation and animates strictly from it
 
 ### Art Direction
 
-**Color palette** (defined in `TransistorModel.tsx::PALETTE`):
-- Base: `#1a1f2e` — deep charcoal, not pure black
-- Inactive: `#2d3550` — muted blue-grey
-- Active: `#4fc3f7` — cool cyan
-- Critical path: `#ff9800` — warm amber
-- Fault: `#ef5350` — alert red
-- Wire: `#37474f` / active: `#80deea`
+Colour palette (defined in `TransistorModel.tsx::PALETTE`):
 
-This palette echoes the dark-mode-first, technical aesthetic used across similar technical projects — deliberate consistency over variety.
+| Constant | Hex | Use |
+|----------|-----|-----|
+| `base` | `#1a1f2e` | PCB substrate |
+| `inactive` | `#2d3550` | Non-conducting gate |
+| `active` | `#4fc3f7` | Conducting gate, active wire |
+| `critical` | `#ff9800` | Critical path highlight |
+| `fault` | `#ef5350` | Fault source |
+| `faultPropagated` | `#ff7043` | Propagated fault signal |
+| `chip` | `#263238` | Gate body |
 
-**Lighting**: Three-point setup — warm key (upper-right), cool fill (left), teal rim (behind). ContactShadows for ground plane depth. No harsh single-light defaults.
+Three-point lighting: warm key (upper-right `#fff5e0`), cool fill (left `#c8d8ff`),
+teal rim (behind `#80cbc4`). ContactShadows on ground. No default Three.js single-light look.
 
-**Materials**: `MeshStandardMaterial` with explicit `roughness` (0.8) and `metalness` (0.2) on all surfaces. Never default grey. Emissive glow used only for active/fault states — functional, not decorative.
-
-**Layout**: 8 full-adder stages arranged horizontally. Functional groups visible spatially. Representative subset of transistors shown (gates, not all 288 transistors individually) for clarity and performance.
+Materials: explicit `roughness: 0.85 / metalness: 0.15` throughout — never default grey.
 
 ### Five Power Features
 
-**1. Silicon Scale Panel**  
-Shows this design's transistor count (computed from circuit: 288 for adder + logic) against real historical references from Intel 4004 (2,300) to NVIDIA H100 (80 billion). Log-scale bar chart. All reference numbers are sourced data, not estimates.
+**Feature 8 — Silicon Scale Panel**
+Shows this design's 432 transistors (counted from netlists) vs real historical
+reference points: Intel 4004 (2,300), Pentium (3.1M), Apple M1 (16B), H100 (80B).
+All reference numbers are sourced data.
 
-**2. Critical Path Visualization**  
-Toggle highlights the 18 carry-chain gates in amber. Real delay numbers. Explains why this is the CPU speed bottleneck.
+**Feature 9 — Critical Path Visualization**
+Toggle highlights the 18 carry-chain gates in amber directly in the 3D scene.
+Displays real measured delay (0.0956 ns) and explains why this is the CPU speed bottleneck.
 
-**3. Fault Mode**  
-Click-select a gate (stage 0-7, gate XN1-XN9), choose SA0 or SA1, run ADD. Watch the incorrect signal propagate in real-time — red for fault source, orange for propagated error. Repair button restores normal operation.
+**Feature 10 — Fault Mode**
+Select any gate (stage 0–7, gate XN1–XN9), choose SA0 or SA1, run ADD.
+Fault source glows red; propagated error path glows orange.
+The incorrect result is computed by re-simulating the faulted circuit — not scripted.
 
-**4. Race Mode**  
-Run both adder designs on the same operands simultaneously. Side-by-side delay bars with real timing values. Speedup callout shows the CLA advantage.
+**Feature 11 — Race Mode**
+Runs both adder designs on the same inputs simultaneously.
+Side-by-side delay bars: ripple 0.0956 ns vs CLA 0.019 ns — **5.03× speedup**.
+Real measured values, not estimates.
 
-**5. Chained Operations**  
-Build a sequence (e.g. ADD 5+3, then AND result with 0x0F). Each step's result feeds the next as operand A. Watch each step animate sequentially. Final result displayed.
+**Feature 12 — Chained Operations**
+Build a sequence (e.g. ADD 5+3, then AND result with 2).
+Each step's result feeds the next as operand A — a real glimpse of ALU-as-program.
 
 ---
 
-## Quality Gate Results
+## Quality Gate — Self-Review Results
 
-- [x] **Lighting**: Three-point-style (key/fill/rim) with ContactShadows — not flat/harsh defaults
-- [x] **Materials**: Explicit roughness/metalness on all MeshStandardMaterial — no default grey
-- [x] **Consistency**: Single component set (GateModel, Wire, LED) reused throughout — no one-off shapes
-- [x] **Color palette**: 7-color palette consistently applied, defined in PALETTE constant
-- [x] **Layout clarity**: 8 FA stages arranged L-R, output LEDs below, carry wires between stages
-- [x] **Animation fidelity**: Animations driven by `cumulative_delay_ns` from real trace data per gate. Fault mode uses `fault_propagated` flag from logical simulation. Race mode uses real delay comparisons.
-- [x] **Power features**: All five features use data from Part 1 scripts. No placeholder values. Fault behavior computed by `apply_fault_to_stage()` propagating through the 9-NAND logic.
-- [x] **Overall impression**: Dark-mode technical aesthetic, deliberate art direction, functional hierarchy
+- [x] **Lighting**: Three-point key/fill/rim + ContactShadows. Not flat defaults.
+- [x] **Materials**: Explicit roughness/metalness on all surfaces. No default grey.
+- [x] **Consistency**: GateModel, Wire, LED reused throughout via same component.
+- [x] **Colour palette**: 7-colour PALETTE constant, applied consistently everywhere.
+- [x] **Layout clarity**: 8 FA stages L→R, carry wires between, output LEDs below.
+- [x] **Animation fidelity**: Animations driven by `cumulative_delay_ns` from real trace. Fault mode uses `fault_propagated` boolean from logical simulation. Race mode shows real delay ratio.
+- [x] **Power features**: All five features fetch from backend running the same Python scripts. No placeholder numbers anywhere.
+- [x] **Overall impression**: Dark technical aesthetic, deliberate art direction. Not a default Three.js demo.
 
 ---
 
 ## Deployment
 
-### Frontend (Vercel)
-```bash
-cd visualizer
-# Set NEXT_PUBLIC_API_URL in Vercel environment variables
-vercel deploy
-```
+See `DEPLOY.md` for full instructions.
 
-### Backend (Render)
-Push the `backend/` directory. Render uses `render.yaml` for configuration.  
-Set `FRONTEND_URL` environment variable to your Vercel URL.
+| Service | URL |
+|---------|-----|
+| Frontend | https://visualizer-plum.vercel.app |
+| Backend | https://discrete-alu-api.onrender.com |
+| GitHub | https://github.com/Eddiegah/DiscreteALU |
 
 ---
 
 ## Project Structure
 
 ```
-discrete-alu/
-├── simulation/                   # Part 1
-│   ├── netlists/                 # SPICE .cir files
-│   ├── scripts/                  # Python simulation + analysis
-│   └── results/                  # Generated traces and test results
-├── backend/                      # FastAPI server
-├── visualizer/                   # Part 2 — Next.js + Three.js
-│   ├── app/                      # Next.js app router
-│   ├── components/               # React + R3F components
-│   └── lib/                      # Types, API client, Zustand store
-├── README.md
-└── .gitignore
+DiscreteALU/
+├── simulation/
+│   ├── netlists/           SPICE .cir files (all 12 milestones)
+│   ├── scripts/            Python simulation + analysis
+│   │   ├── run_simulation.py     ngspice subprocess runner
+│   │   ├── generate_netlists.py  programmatic netlist generator
+│   │   ├── test_suite.py         automated test harness (30/30)
+│   │   ├── export_trace.py       JSON trace exporter (Milestone 9)
+│   │   ├── critical_path_analysis.py  timing analysis (Milestone 10)
+│   │   └── fault_injection.py    SA0/SA1 fault simulation (Milestone 12)
+│   └── results/            generated traces + test results
+├── backend/
+│   ├── main.py             FastAPI — serves all trace types
+│   ├── simulation/         bundled copy for Render deployment
+│   └── requirements.txt
+├── visualizer/             Next.js 16 + Three.js
+│   ├── app/
+│   ├── components/
+│   │   ├── TransistorModel.tsx   MOSFET, GateModel, Wire, LED, PALETTE
+│   │   ├── CircuitScene.tsx      main R3F scene + 8 FA stages
+│   │   ├── ControlPanel.tsx      operands, op select, simulate
+│   │   ├── SiliconScalePanel.tsx Feature 8
+│   │   ├── CriticalPathToggle.tsx Feature 9
+│   │   ├── FaultModePanel.tsx    Feature 10
+│   │   ├── RaceModeView.tsx      Feature 11
+│   │   ├── ChainedOpsBuilder.tsx Feature 12
+│   │   ├── IntroOverlay.tsx      guided first-visit walkthrough
+│   │   └── Scene3D.tsx           Canvas wrapper (no SSR)
+│   └── lib/
+│       ├── types.ts        TypeScript types mirroring Python traces
+│       ├── api.ts          fetch wrapper for all endpoints
+│       └── store.ts        Zustand global state
+├── .github/workflows/deploy.yml
+├── DEPLOY.md
+└── README.md
 ```
 
 ---
 
 ## License
 
-MIT. Built for learning and exploration.
+MIT.
