@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useALUStore } from '../lib/store'
 import { api } from '../lib/api'
 import type { Operation } from '../lib/types'
@@ -28,6 +28,42 @@ function BinaryDisplay({ value }: { value: number }) {
           {b}
         </span>
       ))}
+    </div>
+  )
+}
+
+// Backend connection status indicator
+function BackendStatus() {
+  const [status, setStatus] = useState<'checking' | 'online' | 'offline' | 'waking'>('checking')
+
+  useEffect(() => {
+    let attempts = 0
+    const check = async () => {
+      try {
+        await api.health()
+        setStatus('online')
+      } catch {
+        attempts++
+        if (attempts === 1) setStatus('waking')
+        else if (attempts > 6) setStatus('offline')
+        else setTimeout(check, 5000)
+      }
+    }
+    check()
+  }, [])
+
+  const configs = {
+    checking: { dot: 'bg-slate-500 animate-pulse', text: 'Connecting...', color: 'text-slate-500' },
+    waking:   { dot: 'bg-yellow-500 animate-pulse', text: 'Waking backend (30s)', color: 'text-yellow-400' },
+    online:   { dot: 'bg-green-500', text: 'Backend online', color: 'text-green-400' },
+    offline:  { dot: 'bg-red-500', text: 'Backend offline', color: 'text-red-400' },
+  }
+  const c = configs[status]
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
+      <span className={`text-[9px] font-mono ${c.color}`}>{c.text}</span>
     </div>
   )
 }
@@ -101,7 +137,7 @@ export default function ControlPanel() {
         <h2 className="text-sm font-semibold text-slate-200 tracking-wide">
           ALU CONTROL
         </h2>
-        <span className="text-xs text-slate-500 font-mono">8-bit CMOS</span>
+        <BackendStatus />
       </div>
 
       {/* Operand A */}
@@ -182,12 +218,15 @@ export default function ControlPanel() {
       {error && (
         <div className="p-2.5 bg-red-900/30 border border-red-700/40 rounded-lg">
           <p className="text-xs text-red-300 font-mono">{error}</p>
-          {error.includes('ngspice') && (
+          {error.includes('fetch') || error.includes('network') || error.includes('connect') ? (
             <p className="text-xs text-red-400/70 mt-1">
-              Backend not running. Start it with: <br />
-              <code className="text-red-300/80">cd backend && py -3.11 -m uvicorn main:app</code>
+              Backend may be waking up (Render free tier). Wait ~30s and retry.
             </p>
-          )}
+          ) : error.includes('ngspice') ? (
+            <p className="text-xs text-red-400/70 mt-1">
+              ngspice not found on server. Check backend logs.
+            </p>
+          ) : null}
         </div>
       )}
 
