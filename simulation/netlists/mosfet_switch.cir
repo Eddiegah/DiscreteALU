@@ -1,0 +1,36 @@
+* Milestone 1 — Single NMOS Switch
+* Demonstrates basic transistor switching: VGS controls drain-source current
+* Physics: When VGS > Vth (~0.7V), channel forms, current flows (ON state)
+*          When VGS < Vth, no channel, high impedance (OFF state)
+
+.title NMOS Switch Test
+
+* Supply voltage
+VDD vdd 0 DC 5V
+
+* Load resistor (represents downstream gate input impedance)
+RL vdd drain 10k
+
+* NMOS transistor: drain gate source bulk
+M1 drain gate 0 0 NMOS_BASIC W=10u L=1u
+
+* Gate drive voltage — we sweep this from 0 to 5V
+VG gate 0 DC 0V
+
+* MOSFET model — simplified Level 1 SPICE model
+* Vto=threshold voltage, Kp=transconductance, Lambda=channel-length modulation
+.MODEL NMOS_BASIC NMOS LEVEL=1 Vto=0.7 Kp=120e-6 Lambda=0.01 Gamma=0.4 Phi=0.65
+
+* DC sweep: vary gate voltage from 0V to 5V in 0.05V steps
+.DC VG 0 5 0.05
+
+* Transient test: gate pulse 0→5V to observe switching speed
+.TRAN 0.1ns 20ns
+
+* Measure output (drain) voltage during DC sweep
+.MEASURE DC Von WHEN V(drain) < 0.5 FIND V(gate)
+
+.PRINT DC V(gate) V(drain) I(M1)
+.PRINT TRAN V(gate) V(drain)
+
+.END

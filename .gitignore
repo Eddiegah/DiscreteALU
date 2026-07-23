@@ -1,0 +1,37 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.env
+
+# ngspice outputs
+*.raw
+*.log
+simulation/results/*.cir
+
+# Node
+visualizer/node_modules/
+visualizer/.next/
+visualizer/.env.local
+visualizer/out/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backend
+backend/__pycache__/
+backend/.env

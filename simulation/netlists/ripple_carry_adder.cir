@@ -1,0 +1,93 @@
+* Milestone 5 — 8-bit Ripple-Carry Adder
+* 8 full adders chained: Cout of each stage → Cin of next
+*
+* TIMING: The critical path runs through ALL 8 carry chains.
+* Each stage must wait for the previous carry to settle before
+* its own carry propagates. This is the "ripple" effect.
+* Worst case: all stages carry-propagate (e.g. 0xFF + 0x01)
+*
+* This netlist measures the total propagation delay for timing analysis.
+
+.title 8-bit Ripple-Carry Adder
+
+.MODEL NMOS_STD NMOS LEVEL=1 Vto=0.7  Kp=120e-6 Lambda=0.01 Gamma=0.4 Phi=0.65
+.MODEL PMOS_STD PMOS LEVEL=1 Vto=-0.7 Kp=60e-6  Lambda=0.01 Gamma=0.4 Phi=0.65
+
+VDD vdd 0 DC 5V
+
+* ─── NAND2 subcircuit ────────────────────────────────
+.SUBCKT NAND2 A B OUT VDD VSS
+MP1 OUT A VDD VDD PMOS_STD W=20u L=1u
+MP2 OUT B VDD VDD PMOS_STD W=20u L=1u
+MN1 OUT A mid VSS NMOS_STD W=10u L=1u
+MN2 mid B VSS VSS NMOS_STD W=10u L=1u
+COUT OUT VSS 10fF
+.ENDS NAND2
+
+* ─── Full adder subcircuit (9-NAND) ──────────────────
+.SUBCKT FA A B CIN SUM COUT VDD VSS
+XN1 A   B   w1   VDD VSS NAND2
+XN2 A   w1  w2   VDD VSS NAND2
+XN3 B   w1  w3   VDD VSS NAND2
+XN4 w2  w3  w4   VDD VSS NAND2
+XN5 w4  CIN w5   VDD VSS NAND2
+XN6 w4  w5  w6   VDD VSS NAND2
+XN7 CIN w5  w7   VDD VSS NAND2
+XN8 w6  w7  SUM  VDD VSS NAND2
+XN9 w1  w5  COUT VDD VSS NAND2
+.ENDS FA
+
+* ─── 8-bit inputs (worst-case: 0xFF + 0x01 → max carry chain) ───
+* A = 0xFF = 11111111
+VA0 a0 0 DC 5V
+VA1 a1 0 DC 5V
+VA2 a2 0 DC 5V
+VA3 a3 0 DC 5V
+VA4 a4 0 DC 5V
+VA5 a5 0 DC 5V
+VA6 a6 0 DC 5V
+VA7 a7 0 DC 5V
+
+* B = 0x01 = 00000001 (only LSB set — maximizes carry ripple)
+VB0 b0 0 DC 5V PULSE(0 5 2ns 0.1ns 0.1ns 50ns 120ns)
+VB1 b1 0 DC 0V
+VB2 b2 0 DC 0V
+VB3 b3 0 DC 0V
+VB4 b4 0 DC 0V
+VB5 b5 0 DC 0V
+VB6 b6 0 DC 0V
+VB7 b7 0 DC 0V
+
+* Carry-in = 0 initially
+VCIN cin0 0 DC 0V
+
+* ─── 8 Full Adder stages ──────────────────────────────
+XFA0 a0 b0 cin0 sum0 cout0 vdd 0 FA
+XFA1 a1 b1 cout0 sum1 cout1 vdd 0 FA
+XFA2 a2 b2 cout1 sum2 cout2 vdd 0 FA
+XFA3 a3 b3 cout2 sum3 cout3 vdd 0 FA
+XFA4 a4 b4 cout3 sum4 cout4 vdd 0 FA
+XFA5 a5 b5 cout4 sum5 cout5 vdd 0 FA
+XFA6 a6 b6 cout5 sum6 cout6 vdd 0 FA
+XFA7 a7 b7 cout6 sum7 cout7 vdd 0 FA
+
+* Overflow = final carry out
+* Load capacitance on outputs
+CL0 sum0 0 20fF
+CL1 sum1 0 20fF
+CL2 sum2 0 20fF
+CL3 sum3 0 20fF
+CL4 sum4 0 20fF
+CL5 sum5 0 20fF
+CL6 sum6 0 20fF
+CL7 sum7 0 20fF
+CLCO cout7 0 20fF
+
+.TRAN 0.05ns 120ns
+
+* Measure propagation delay: time for cout7 to settle after b0 toggles
+.MEASURE TRAN tpd_ripple TRIG V(b0) VAL=2.5 RISE=1 TARG V(cout7) VAL=2.5 CROSS=1
+
+.PRINT TRAN V(b0) V(sum0) V(sum7) V(cout7) V(cout0) V(cout3)
+
+.END

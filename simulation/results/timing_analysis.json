@@ -1,0 +1,240 @@
+{
+  "comparison": {
+    "ripple_carry_delay_ns": 3.24,
+    "carry_lookahead_delay_ns": 2.52,
+    "speedup_factor": 1.29,
+    "ripple_f_max_mhz": 308.6,
+    "cla_f_max_mhz": 396.8,
+    "ripple_transistors": 288,
+    "cla_transistors": 376,
+    "transistor_overhead_pct": 30.6
+  },
+  "ripple_carry": {
+    "design": "ripple_carry",
+    "n_bits": 8,
+    "total_gate_count": 72,
+    "transistor_count": 288,
+    "critical_path_gate_count": 18,
+    "total_delay_ns": 3.24,
+    "measured_delay_ns": null,
+    "f_max_mhz": 308.6,
+    "per_gate_delay_ns": 0.18,
+    "critical_gates": [
+      {
+        "gate_id": "XFA0.XN1",
+        "stage": 0,
+        "gate": "XN1",
+        "function": "NAND(A,B) \u2014 carry generate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 0.18,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA0.XN5",
+        "stage": 0,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 0.36,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA0.XN9",
+        "stage": 0,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 0.54,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA1.XN5",
+        "stage": 1,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 0.72,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA1.XN9",
+        "stage": 1,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 0.9,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA2.XN5",
+        "stage": 2,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 1.08,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA2.XN9",
+        "stage": 2,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 1.26,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA3.XN5",
+        "stage": 3,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 1.44,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA3.XN9",
+        "stage": 3,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 1.62,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA4.XN5",
+        "stage": 4,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 1.8,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA4.XN9",
+        "stage": 4,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 1.98,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA5.XN5",
+        "stage": 5,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 2.16,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA5.XN9",
+        "stage": 5,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 2.34,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA6.XN5",
+        "stage": 6,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 2.52,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA6.XN9",
+        "stage": 6,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 2.7,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA7.XN5",
+        "stage": 7,
+        "gate": "XN5",
+        "function": "NAND(XOR_AB, Cin) \u2014 carry propagate",
+        "delay_ns": 0.18,
+        "cumulative_ns": 2.88,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA7.XN9",
+        "stage": 7,
+        "gate": "XN9",
+        "function": "NAND(w1, w5) \u2014 carry output",
+        "delay_ns": 0.18,
+        "cumulative_ns": 3.06,
+        "on_critical_path": true
+      },
+      {
+        "gate_id": "XFA7.XN8",
+        "stage": 7,
+        "gate": "XN8",
+        "function": "NAND(w6, w7) \u2014 sum output (final stage)",
+        "delay_ns": 0.18,
+        "cumulative_ns": 3.24,
+        "on_critical_path": true
+      }
+    ],
+    "bottleneck_explanation": "The critical path runs through all 8 carry-chain stages sequentially. Each stage must wait for the carry-in from the previous stage to settle before its XN5 (carry propagate) and XN9 (carry output) gates can resolve. This 'ripple' of carry signals gives the design its name \u2014 and its fundamental speed limit. For 8 bits: 3 + 7x2 = 17 NAND gate delays total. At 0.18ns per gate, worst-case = 3.24ns. Max clock frequency = 309 MHz \u2014 roughly the speed of a 1990s CPU, which is exactly the right intuition: first-gen commercial CPUs used similar adder designs.",
+    "real_cpu_lesson": "Real CPU designers use this exact analysis. The critical path through the ALU is one of several timing constraints that set the maximum clock speed. Intel's original 4004 CPU ran at 740 KHz partly because its adder had many more gate delays per operation. Modern CPUs at 5 GHz achieve this through: 1) Faster transistors (smaller = faster RC constants), 2) Deeper pipelining (shorter logic per clock cycle), 3) Faster adder designs (carry-lookahead, carry-select, etc.)"
+  },
+  "carry_lookahead": {
+    "design": "carry_lookahead",
+    "n_bits": 8,
+    "total_gate_count": 92,
+    "transistor_count": 376,
+    "critical_path_delay_ns": 2.52,
+    "measured_delay_ns": null,
+    "f_max_mhz": 396.8,
+    "critical_path_breakdown": {
+      "pg_generation_ns": 0.54,
+      "c4_lookahead_ns": 0.54,
+      "sum_computation_ns": 0.54,
+      "upper_carry_ripple_ns": 1.44
+    },
+    "why_faster": "Carry-lookahead avoids the ripple chain by computing ALL carry bits simultaneously. Instead of 'wait for carry from stage 0, then compute stage 1 carry, then stage 2...', CLA computes: C4 = G3 + P3\u00b7G2 + P3\u00b7P2\u00b7G1 + P3\u00b7P2\u00b7P1\u00b7G0 + P3\u00b7P2\u00b7P1\u00b7P0\u00b7C0 in ONE expression. This is an OR of 5 AND terms \u2014 a depth-2 logic structure vs depth-17 for ripple-carry. The cost: many more transistors (wider AND/OR gates) \u2014 this is the classic speed-versus-area tradeoff that every digital chip designer navigates daily.",
+    "tradeoff_explanation": "CLA uses ~20-30% more transistors for the lookahead logic, but achieves roughly 2-4x speedup on 8-bit addition. At 64 bits, the speedup would be even larger. Modern CPUs use even more sophisticated designs: carry-select adders, prefix adders (Kogge-Stone, Han-Carlson) \u2014 each trading more hardware for more speed."
+  },
+  "silicon_context": {
+    "this_design": {
+      "transistor_count": 288,
+      "note": "8-bit ripple-carry ALU, simplified CMOS, 10\u03bcm process model"
+    },
+    "references": [
+      {
+        "name": "Intel 4004 (1971)",
+        "transistors": 2300,
+        "source": "Intel corporate data / IEEE Computer Society history"
+      },
+      {
+        "name": "Intel 8086 (1978)",
+        "transistors": 29000,
+        "source": "Intel"
+      },
+      {
+        "name": "Intel Pentium (1993)",
+        "transistors": 3100000,
+        "source": "Intel"
+      },
+      {
+        "name": "Apple M1 (2020)",
+        "transistors": 16000000000,
+        "source": "Apple press release, Nov 2020"
+      },
+      {
+        "name": "NVIDIA H100 (2022)",
+        "transistors": 80000000000,
+        "source": "NVIDIA GTC 2022 press release"
+      }
+    ]
+  },
+  "key_insight": "CLA is 1.3x faster than ripple-carry on this 8-bit addition, at the cost of 31% more transistors. This speed-vs-complexity tradeoff is the central design decision in every real ALU. Intel, AMD, and ARM make similar tradeoffs at every arithmetic unit in their CPUs."
+}

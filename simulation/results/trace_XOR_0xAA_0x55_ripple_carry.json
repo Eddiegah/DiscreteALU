@@ -1,0 +1,1485 @@
+{
+  "operation": "XOR",
+  "operand_a": 170,
+  "operand_b": 85,
+  "operand_a_hex": "0xAA",
+  "operand_b_hex": "0x55",
+  "result": 255,
+  "result_hex": "0xFF",
+  "result_bits": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "overflow": 0,
+  "design": "ripple_carry",
+  "total_delay_ns": 0.54,
+  "transistor_count": 128,
+  "stages": [
+    {
+      "stage_id": 0,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 0,
+        "b": 1
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_0",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_0",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN3_0",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN4_0",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    },
+    {
+      "stage_id": 1,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 1,
+        "b": 0
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_1",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_1",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN3_1",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN4_1",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    },
+    {
+      "stage_id": 2,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 0,
+        "b": 1
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_2",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_2",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN3_2",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN4_2",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    },
+    {
+      "stage_id": 3,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 1,
+        "b": 0
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_3",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_3",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN3_3",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN4_3",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    },
+    {
+      "stage_id": 4,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 0,
+        "b": 1
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_4",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_4",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN3_4",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN4_4",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    },
+    {
+      "stage_id": 5,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 1,
+        "b": 0
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_5",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_5",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN3_5",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN4_5",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    },
+    {
+      "stage_id": 6,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 0,
+        "b": 1
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_6",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_6",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN3_6",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN4_6",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    },
+    {
+      "stage_id": 7,
+      "type": "logic_xor",
+      "inputs": {
+        "a": 1,
+        "b": 0
+      },
+      "outputs": {
+        "result": 1
+      },
+      "gates": [
+        {
+          "id": "XN1_7",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 0
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.18,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN2_7",
+          "type": "NAND2",
+          "inputs": {
+            "A": 1,
+            "B": 1
+          },
+          "output": 0,
+          "active": true,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -0.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": true,
+              "Vgs": 5.0,
+              "Vds": 0.25
+            }
+          ]
+        },
+        {
+          "id": "XN3_7",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.36,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        },
+        {
+          "id": "XN4_7",
+          "type": "NAND2",
+          "inputs": {
+            "A": 0,
+            "B": 1
+          },
+          "output": 1,
+          "active": false,
+          "delay_ns": 0.18,
+          "cumulative_delay_ns": 0.54,
+          "transistors": [
+            {
+              "id": "MP1",
+              "type": "PMOS",
+              "conducting": true,
+              "Vgs": -0.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MP2",
+              "type": "PMOS",
+              "conducting": false,
+              "Vgs": -5.0,
+              "Vds": -5.0
+            },
+            {
+              "id": "MN1",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 0.0,
+              "Vds": 0.0
+            },
+            {
+              "id": "MN2",
+              "type": "NMOS",
+              "conducting": false,
+              "Vgs": 5.0,
+              "Vds": 0.0
+            }
+          ]
+        }
+      ],
+      "stage_delay_ns": 0.54
+    }
+  ],
+  "critical_path": [],
+  "node_timeline": [],
+  "fault": null,
+  "is_faulted": false
+}

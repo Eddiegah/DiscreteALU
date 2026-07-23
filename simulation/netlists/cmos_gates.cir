@@ -1,0 +1,61 @@
+* Milestone 2 & 3 — CMOS Logic Gates
+* NOT, NAND, NOR built from PMOS+NMOS pairs
+* AND, OR, XOR built from primitive gates
+
+.title CMOS Gate Library Test
+
+* ─────────────────────────────────────────────────
+* MOSFET Models
+* ─────────────────────────────────────────────────
+.MODEL NMOS_STD NMOS LEVEL=1 Vto=0.7  Kp=120e-6 Lambda=0.01 Gamma=0.4 Phi=0.65 W=10u L=1u
+.MODEL PMOS_STD PMOS LEVEL=1 Vto=-0.7 Kp=60e-6  Lambda=0.01 Gamma=0.4 Phi=0.65 W=20u L=1u
+
+.PARAM VDD_VAL=5V
+.PARAM VSS_VAL=0V
+
+VDD vdd 0 DC {VDD_VAL}
+
+* ─────────────────────────────────────────────────
+* CMOS NOT gate (inverter): PMOS pull-up + NMOS pull-down
+* Physics: PMOS conducts when input LOW (VGS < Vtp), pulls output HIGH
+*          NMOS conducts when input HIGH (VGS > Vtn), pulls output LOW
+* ─────────────────────────────────────────────────
+VA_NOT  in_not  0 DC 0V PULSE(0 5 2ns 0.1ns 0.1ns 5ns 10ns)
+MP_NOT  out_not in_not vdd vdd PMOS_STD
+MN_NOT  out_not in_not 0   0   NMOS_STD
+COUT_NOT out_not 0 10fF
+
+* ─────────────────────────────────────────────────
+* CMOS NAND gate: parallel PMOS + series NMOS
+* Output goes LOW only when BOTH inputs are HIGH
+* ─────────────────────────────────────────────────
+VA_NAND  in_nand_a 0 DC 5V
+VB_NAND  in_nand_b 0 DC 5V
+
+MP_NAND_A  out_nand in_nand_a vdd     vdd PMOS_STD
+MP_NAND_B  out_nand in_nand_b vdd     vdd PMOS_STD
+MN_NAND_A  out_nand in_nand_a mid_nand 0  NMOS_STD
+MN_NAND_B  mid_nand in_nand_b 0        0  NMOS_STD
+COUT_NAND out_nand 0 10fF
+
+* ─────────────────────────────────────────────────
+* CMOS NOR gate: series PMOS + parallel NMOS
+* Output goes HIGH only when BOTH inputs are LOW
+* ─────────────────────────────────────────────────
+VA_NOR  in_nor_a 0 DC 0V
+VB_NOR  in_nor_b 0 DC 0V
+
+MP_NOR_A  mid_nor  in_nor_a vdd    vdd PMOS_STD
+MP_NOR_B  out_nor  in_nor_b mid_nor vdd PMOS_STD
+MN_NOR_A  out_nor  in_nor_a 0      0   NMOS_STD
+MN_NOR_B  out_nor  in_nor_b 0      0   NMOS_STD
+COUT_NOR out_nor 0 10fF
+
+* ─────────────────────────────────────────────────
+* Transient simulation to verify switching
+* ─────────────────────────────────────────────────
+.TRAN 0.1ns 30ns
+
+.PRINT TRAN V(in_not) V(out_not) V(out_nand) V(out_nor)
+
+.END

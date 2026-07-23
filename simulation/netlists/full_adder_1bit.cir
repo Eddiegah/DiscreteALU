@@ -1,0 +1,74 @@
+* Milestone 4 — 1-bit Full Adder
+* Built from CMOS NAND gates (NAND-only design — standard approach)
+* 
+* Full adder truth table:
+*   A  B  Cin | Sum  Cout
+*   0  0   0  |  0    0
+*   0  0   1  |  1    0
+*   0  1   0  |  1    0
+*   0  1   1  |  0    1
+*   1  0   0  |  1    0
+*   1  0   1  |  0    1
+*   1  1   0  |  0    1
+*   1  1   1  |  1    1
+*
+* Implementation: 9-NAND gate full adder (classic minimal NAND design)
+*   Stage 1: w1 = NAND(A,B)
+*   Stage 2: w2 = NAND(A,w1), w3 = NAND(B,w1)
+*   Stage 3: w4 = NAND(w2,w3)  → w4 = XOR(A,B) via De Morgan
+*   Stage 4: w5 = NAND(w4,Cin), w6 = NAND(w4,w5), w7 = NAND(Cin,w5)
+*   Sum  = NAND(w6,w7)
+*   Cout = NAND(w1,w5)
+
+.title 1-bit Full Adder
+
+.MODEL NMOS_STD NMOS LEVEL=1 Vto=0.7  Kp=120e-6 Lambda=0.01 Gamma=0.4 Phi=0.65
+.MODEL PMOS_STD PMOS LEVEL=1 Vto=-0.7 Kp=60e-6  Lambda=0.01 Gamma=0.4 Phi=0.65
+
+VDD vdd 0 DC 5V
+
+* Input stimulus — test case A=1, B=1, Cin=1 → Sum=1, Cout=1
+VA  fa_a   0 DC 5V
+VB  fa_b   0 DC 5V
+VC  fa_cin 0 DC 5V PULSE(0 5 5ns 0.1ns 0.1ns 8ns 20ns)
+
+* ─── SUBCIRCUIT: CMOS NAND2 ───────────────────────────
+.SUBCKT NAND2 A B OUT VDD VSS
+MP1 OUT A VDD VDD PMOS_STD W=20u L=1u
+MP2 OUT B VDD VDD PMOS_STD W=20u L=1u
+MN1 OUT A mid VSS NMOS_STD W=10u L=1u
+MN2 mid B VSS VSS NMOS_STD W=10u L=1u
+COUT OUT VSS 10fF
+.ENDS NAND2
+
+* ─── 9-NAND Full Adder ────────────────────────────────
+* Stage 1
+XN1 fa_a    fa_b    w1    vdd 0 NAND2
+
+* Stage 2 (XOR partial)
+XN2 fa_a    w1      w2    vdd 0 NAND2
+XN3 fa_b    w1      w3    vdd 0 NAND2
+
+* Stage 3: w4 = XOR(A,B)
+XN4 w2      w3      w4    vdd 0 NAND2
+
+* Stage 4 (carry partial)
+XN5 w4      fa_cin  w5    vdd 0 NAND2
+XN6 w4      w5      w6    vdd 0 NAND2
+XN7 fa_cin  w5      w7    vdd 0 NAND2
+
+* Outputs
+XN8 w6      w7      fa_sum  vdd 0 NAND2
+XN9 w1      w5      fa_cout vdd 0 NAND2
+
+* Load caps to model downstream gate loading
+CL_SUM  fa_sum  0 20fF
+CL_COUT fa_cout 0 20fF
+
+* Transient sim: watch Cin toggle while A=B=1
+.TRAN 0.05ns 30ns
+
+.PRINT TRAN V(fa_a) V(fa_b) V(fa_cin) V(fa_sum) V(fa_cout)
+
+* DC operating point for all 8 input combinations (use parametric)
+.END
