@@ -4,10 +4,12 @@ services:
     runtime: python
     region: oregon
     plan: free
-    buildCommand: pip install -r backend/requirements.txt
-    startCommand: python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    rootDir: backend
+    buildCommand: pip install fastapi==0.111.0 uvicorn==0.30.1 pydantic
+    startCommand: python -m uvicorn main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHONPATH
-        value: .
+        value: /opt/render/project/src
       - key: FRONTEND_URL
-        sync: false
+        value: https://visualizer-plum.vercel.app
+    healthCheckPath: /health

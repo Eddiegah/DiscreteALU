@@ -22,10 +22,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, validator
 
-# Add simulation scripts to path
+# Add simulation scripts to path — works locally and on Render
+import os
+
 SIM_SCRIPTS = Path(__file__).parent.parent / "simulation" / "scripts"
+SIM_SCRIPTS_LOCAL = Path(__file__).parent / "simulation"
 SIM_RESULTS = Path(__file__).parent.parent / "simulation" / "results"
-sys.path.insert(0, str(SIM_SCRIPTS))
+SIM_RESULTS_LOCAL = Path(__file__).parent / "simulation"
+
+# Use whichever path exists (local dev vs Render deployment)
+_scripts_path = SIM_SCRIPTS if SIM_SCRIPTS.exists() else SIM_SCRIPTS_LOCAL
+_results_path = SIM_RESULTS if SIM_RESULTS.exists() else SIM_RESULTS_LOCAL
+sys.path.insert(0, str(_scripts_path))
 
 from export_trace import export_operation_trace, save_trace
 from critical_path_analysis import generate_comparison_report
@@ -166,7 +174,10 @@ def timing_analysis():
     falls back to modeled values.
     """
     # Try to load cached analysis from file (written by critical_path_analysis.py)
-    cache_file = SIM_RESULTS / "timing_analysis.json"
+    cache_file = _results_path / "timing_analysis.json"
+    if not cache_file.exists():
+        # Also try bundled copy in backend/simulation/
+        cache_file = Path(__file__).parent / "simulation" / "timing_analysis.json"
     if cache_file.exists():
         with open(cache_file) as f:
             return json.load(f)
