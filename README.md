@@ -476,40 +476,7 @@ Evaluated against the original spec before declaring the visualiser complete:
 | All five features use real computed data | ✅ No placeholder values anywhere in codebase |
 | Reads as a designed product, not a demo | ✅ Glassmorphism UI, IC components, PCB board |
 
----
 
-## Deployment
-
-### Frontend — Vercel
-
-```bash
-cd visualizer
-vercel --yes --prod --build-env "NEXT_PUBLIC_API_URL=https://discrete-alu-api-production.up.railway.app"
-```
-
-### Backend — Railway
-
-```bash
-cd backend
-railway login
-railway init
-railway up --detach
-railway domain
-```
-
-### Auto-deploy on push
-
-Add these secrets to GitHub repository settings:
-
-| Secret | Where to get |
-|--------|-------------|
-| `RENDER_API_KEY` | Railway → Account → API Keys |
-| `RENDER_SERVICE_ID` | Railway service URL (`srv-...`) |
-| `VERCEL_TOKEN` | vercel.com/account/tokens |
-
-Then every push to `master` auto-deploys both services via `.github/workflows/deploy.yml`.
-
----
 
 ## Acknowledgements
 
